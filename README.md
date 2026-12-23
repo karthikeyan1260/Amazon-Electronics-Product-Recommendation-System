@@ -1,51 +1,50 @@
 # 🛒 Amazon Electronics Product Recommendation System
 
-### Collaborative Filtering using KNN, SVD & SVD++ with Gradio
+### Collaborative Filtering with KNN, SVD & SVD++ | Interactive Gradio Application
 
-An end-to-end Machine Learning project that recommends Amazon Electronics products based on user rating patterns using Collaborative Filtering techniques. The application provides personalized product recommendations, similar product discovery, popularity-based recommendations and interactive data visualizations through a Gradio interface.
+An end-to-end recommendation system built with Python and the Scikit-Surprise library. The project analyzes Amazon Electronics customer ratings, compares collaborative-filtering algorithms, and provides an interactive Gradio application for exploring rating patterns, generating user recommendations, and finding similar products.
 
 ---
 
 ## 📌 Project Overview
 
-Online shopping platforms contain thousands of products, making it difficult for customers to discover products matching their interests.
+E-commerce platforms contain large product catalogs, making it difficult for customers to discover relevant products. This project uses historical user-product ratings to learn preference patterns and generate recommendations.
 
-This project implements a recommendation engine using the Amazon Electronics Ratings Dataset. It analyzes historical user-product interactions and predicts ratings for products that users have not previously rated.
+The notebook covers:
 
-Multiple Collaborative Filtering algorithms are implemented and evaluated to understand their recommendation performance.
-
-The project also includes an interactive Gradio application with two main sections:
-
-- **Visualize Report:** Explore dataset statistics, rating distributions, popular products and model performance.
-- **Product Recommendation:** Generate personalized recommendations and discover similar products.
+- Exploratory Data Analysis (EDA)
+- Data preprocessing and filtering
+- User-User and Item-Item collaborative filtering
+- Matrix Factorization using SVD and SVD++
+- Hyperparameter search and model evaluation
+- Top-5 recommendation metrics
+- An interactive Gradio application
 
 ## 🎯 Problem Statement
 
-Traditional product browsing requires customers to manually search through large product catalogs.
+Build a recommendation system that can:
 
-The objective of this project is to develop a recommendation system that:
-
-- Identifies user preferences from historical ratings.
-- Predicts ratings for previously unrated products.
-- Recommends relevant products to existing users.
-- Finds similar products using Item-Item Collaborative Filtering.
-- Provides popularity-based recommendations for unknown users.
+- Learn from historical customer ratings.
+- Estimate ratings for products a user has not rated.
+- Recommend products to an existing user.
+- Find similar products using item-item KNN.
+- Provide popularity-based recommendations when a user is not in the modelling subset.
 
 ## 🛠️ Technology Stack
 
-| Category | Technologies |
+| Area | Tools |
 |---|---|
-| Programming Language | Python |
-| Data Manipulation | Pandas, NumPy |
-| Data Visualization | Matplotlib, Seaborn |
-| Recommendation Framework | Scikit-Surprise |
-| Machine Learning | KNN, SVD, SVD++ |
-| Model Optimization | GridSearchCV |
-| Evaluation | RMSE, MAE, Precision@K, Recall@K |
-| Web Interface | Gradio |
-| Development Environment | Jupyter Notebook |
+| Language | Python |
+| Data processing | Pandas, NumPy |
+| Visualization | Matplotlib, Seaborn |
+| Recommendation algorithms | Scikit-Surprise |
+| Models | KNN Basic, KNNWithMeans, KNNWithZScore, SVD, SVD++ |
+| Model selection | GridSearchCV |
+| Evaluation | RMSE, MAE, Precision@5, Recall@5 |
+| Interactive UI | Gradio |
+| Development | Jupyter Notebook |
 
-## 📂 Project Structure
+## 📂 Repository Structure
 
 ```text
 Amazon_Product_Recommendation/
@@ -53,271 +52,214 @@ Amazon_Product_Recommendation/
 ├── Input/
 │   └── ratings_Electronics.csv
 │
-├── Amazon_Product_Recommendation_using_KNN_and_SVD.ipynb
-│
-├── README.md
-│
-└── requirements.txt
+├── Amazon_Electronics_Recommendation_System.ipynb
+├── Installation_and_Run.txt
+├── requirements.txt
+└── README.md
 ```
 
-## 📊 Dataset Description
+> **Dataset note:** The ratings CSV may be large. It may not be included in this GitHub repository. Download it separately and place it in the `Input` folder. See [Installation and Run Guide](Installation_and_Run.txt) for the setup details and expected file path.
+
+## 📊 Dataset
 
 **Dataset:** Amazon Electronics Ratings Dataset
 
-The dataset contains historical customer ratings for electronic products.
+The notebook loads the CSV with these column names:
 
 | Column | Description |
 |---|---|
-| userId | Unique customer identifier |
-| productId | Unique product identifier (ASIN) |
-| rating | Customer rating (1–5) |
-| timestamp | Date and time of rating |
+| `userId` | Customer identifier |
+| `productId` | Product identifier / Amazon ASIN |
+| `rating` | Customer rating |
+| `timestamp` | Rating timestamp |
 
-### Data Preprocessing
+The notebook reads the dataset using:
 
-The following preprocessing steps were performed:
+```python
+df = pd.read_csv(
+    "Amazon_Product_Recommendation/Input/ratings_Electronics.csv",
+    names=["userId", "productId", "rating", "timestamp"]
+)
+```
 
-1. Loaded the ratings dataset using Pandas.
-2. Explored dataset dimensions, data types and missing values.
-3. Analyzed rating distributions and statistical summaries.
-4. Removed the timestamp column.
-5. Filtered users who provided at least 50 ratings.
-6. Filtered products that received at least 10 ratings from the selected users.
-7. Prepared the processed data for recommendation model training.
+Make sure the file is located at the path expected by the notebook. If your local folder structure differs, update the path in the CSV-loading cell. If your downloaded CSV already contains a header row, check the `read_csv` header settings before running.
+
+### Preprocessing
+
+The notebook:
+
+1. Loads and inspects the ratings data.
+2. Explores data types, summary statistics and rating distributions.
+3. Removes the timestamp column for recommendation modelling.
+4. Filters users with at least 50 ratings.
+5. Filters products with at least 10 ratings in the selected user subset.
+6. Prepares the ratings for the Scikit-Surprise framework.
 
 ## ⚙️ Recommendation Algorithms
 
-The project implements the following algorithms:
+| Algorithm | Description |
+|---|---|
+| KNN Basic | Neighbour-based rating prediction |
+| KNNWithMeans – User-User | Uses similarities between users and mean-centred ratings |
+| KNNWithMeans – Item-Item | Uses similarities between products and mean-centred ratings |
+| KNNWithZScore | Uses normalized rating values for neighbour-based prediction |
+| SVD | Matrix Factorization that learns latent user and item factors |
+| SVD++ | SVD extension that also incorporates implicit feedback |
 
-### 1. KNN Basic
+The notebook compares these approaches to understand their rating-prediction and recommendation performance.
 
-Uses K-Nearest Neighbors to identify similar users and generate rating predictions.
-
-### 2. KNN with Means – User-User
-
-Identifies users with similar rating patterns and uses their preferences to predict ratings.
-
-### 3. KNN with Means – Item-Item
-
-Identifies similar products based on customer rating patterns.
-
-### 4. KNN with Z-Score
-
-Normalizes rating differences using user or item rating statistics to improve similarity-based predictions.
-
-### 5. Singular Value Decomposition (SVD)
-
-Uses Matrix Factorization to learn hidden user and product features and predict missing ratings.
-
-### 6. SVD++
-
-Extends SVD by incorporating implicit feedback from user interactions to improve rating predictions.
-
-## 🔄 Model Development Workflow
+## 🔄 Workflow
 
 ```text
-Amazon Electronics Ratings Dataset
+Amazon Electronics Ratings CSV
               |
               v
-      Exploratory Data Analysis
+     Exploratory Data Analysis
               |
               v
        Data Preprocessing
               |
               v
-       User & Product Filtering
+  User and Product Rating Filters
               |
               v
-       Train-Test Split (70:30)
+       Train / Test Split
               |
               v
-    Collaborative Filtering Models
-              |
-       +------+------+
-       |             |
-       v             v
-   KNN Models     SVD Models
-       |             |
-       +------+------+
-              |
-              v
-       Hyperparameter Tuning
-              |
-              v
+  Collaborative Filtering Models
+       |                |
+       v                v
+   KNN Models       SVD / SVD++
+       |                |
+       +-------+--------+
+               |
+               v
+      Hyperparameter Search
+               |
+               v
        Model Evaluation
-              |
-              v
-     Recommendation Generation
-              |
-              v
+               |
+               v
+   Recommendation Preparation
+               |
+               v
        Gradio Application
 ```
 
 ## 📈 Model Evaluation
 
-Model performance is evaluated using the following metrics:
+The notebook uses:
 
-| Metric | Purpose |
-|---|---|
-| RMSE | Measures the square root of average squared prediction errors |
-| MAE | Measures the average absolute prediction error |
-| Precision@5 | Measures the relevance of the top 5 recommendations |
-| Recall@5 | Measures how many relevant products appear in the top 5 recommendations |
+- **Train/test split:** a 70:30 split for hold-out evaluation.
+- **Cross-validation:** 5-fold cross-validation.
+- **GridSearchCV:** searches model hyperparameters using RMSE and MAE.
+- **RMSE:** measures the square root of the average squared prediction error.
+- **MAE:** measures the average absolute prediction error.
+- **Precision@5 and Recall@5:** evaluates top-5 recommendations using a relevance threshold of 3.5.
 
-### Evaluation Techniques
-
-- 70:30 Train-Test Split.
-- 5-Fold Cross-Validation.
-- GridSearchCV for hyperparameter optimization.
-- Comparison of KNN, SVD and SVD++ models.
-- Precision and Recall evaluation using a rating threshold of 3.5.
+Model comparison plots are generated for RMSE and MAE. The notebook also reports top-5 Precision and Recall for the SVD hold-out predictions. Actual metric values depend on the dataset and execution.
 
 ## 🖥️ Gradio Application
 
-The project includes an interactive application with two major sections.
+The notebook launches an interactive Gradio interface with two main tabs.
 
-### 📊 1. Visualize Report
+### 1. 📊 Visualize Report
 
-Explore the dataset and recommendation model performance through interactive reports.
+Explore reports for the full dataset or the modelling subset, including:
 
-Features:
+- Rating distribution
+- User and product activity
+- Most-rated products
+- Highest-rated products
+- Model comparison and evaluation metrics
 
-- Rating Distribution.
-- User and Product Activity.
-- Most Rated Products.
-- Highest Rated Products.
-- Minimum rating count filtering for highest-rated products.
-- KNN and SVD Model Comparison.
-- RMSE and MAE comparison.
-- Precision@5 and Recall@5 reporting.
+### 2. 🎯 Product Recommendation
 
-### 🎯 2. Product Recommendation
+The recommendation interface includes:
 
-Generate recommendations using different recommendation approaches.
+- **Recommend for a user:** generate personalized product recommendations using the available trained models.
+- **Model selection:** choose SVD, KNN-based models, or Popularity where available in the interface.
+- **Random user:** explore recommendations for a randomly selected user.
+- **Similar products:** find similar products using Item-Item KNN.
+- **Popularity recommendations:** provide popular-product suggestions when a user is outside the modelling subset.
+- **Amazon product links:** open a product page using its ASIN where a link is displayed.
 
-**A. Recommend for a User**
+## 🚀 Installation and Run
 
-- Select or enter a User ID.
-- Choose a recommendation model.
-- Select the number of recommendations.
-- Generate personalized product recommendations.
-- View predicted ratings, average ratings and rating counts.
-- View products the selected user rated highly.
-- Generate recommendations for a random user.
+For the complete step-by-step setup—including Python installation, virtual environment creation, dependencies, dataset placement, notebook execution, Gradio usage, and troubleshooting—read:
 
-**B. Similar Products (KNN)**
+**[📄 Installation_and_Run.txt](Installation_and_Run.txt)**
 
-- Select a product ID (ASIN).
-- Discover similar products using Item-Item KNN.
-- Explore product similarity and rating information.
+### Quick Setup
 
-**C. Popularity-Based Recommendations**
+Recommended: Python 3.10 or 3.11.
 
-For users outside the modelling subset, the system provides popular products based on product rating activity.
-
-**D. Amazon Product Links**
-
-Each recommended product includes a direct Amazon product link.
-
-## 🚀 Installation & Setup
-
-### 1. Clone the Repository
+Create and activate a virtual environment (Windows Command Prompt):
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+py -3.10 -m venv .venv
+.venv\Scripts\activate
 ```
 
-### 2. Navigate to the Project Directory
+Install the dependencies:
 
 ```bash
-cd Amazon_Product_Recommendation
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install numpy pandas matplotlib seaborn scikit-surprise gradio notebook ipykernel
 ```
 
-### 3. Create a Virtual Environment (Optional)
-
-```bash
-python -m venv venv
-```
-
-Activate the environment:
-
-**Windows:**
-
-```bash
-venv\Scripts\activate
-```
-
-**Linux / macOS:**
-
-```bash
-source venv/bin/activate
-```
-
-### 4. Install Dependencies
-
-```bash
-pip install numpy pandas matplotlib seaborn scikit-surprise gradio
-```
-
-### 5. Add the Dataset
-
-Download the Amazon Electronics Ratings Dataset and place the CSV file in:
+Place the dataset at:
 
 ```text
-Amazon_Product_Recommendation/Input/ratings_Electronics.csv
+Amazon_Product_Recommendation/
+└── Input/
+    └── ratings_Electronics.csv
 ```
 
-### 6. Run the Jupyter Notebook
+Start Jupyter Notebook from the directory that makes the notebook's CSV path resolve correctly:
 
 ```bash
 jupyter notebook
 ```
 
-Open the project notebook and execute the cells in sequence.
+Open `Amazon_Electronics_Recommendation_System.ipynb` and run the notebook cells **from top to bottom**. The Gradio application is launched near the end of the notebook. Open the local URL printed by Gradio (typically `http://127.0.0.1:7860`).
 
-The notebook trains the recommendation models and launches the Gradio application.
+> **Important:** The notebook trains multiple models and performs hyperparameter search and cross-validation. Runtime and memory use depend on dataset size and hardware. SVD++ and KNN training can be resource-intensive. Keep the notebook kernel running while using the Gradio application.
 
-## 🌍 Real-World Applications
+## 💡 Key Learnings
 
-The recommendation system concepts used in this project can be applied to:
+- Collaborative Filtering concepts and recommendation workflows
+- User-User and Item-Item similarity
+- Matrix Factorization with SVD and SVD++
+- Model selection and hyperparameter tuning
+- Rating-prediction evaluation with RMSE and MAE
+- Top-K recommendation evaluation with Precision and Recall
+- Working with user-item rating data
+- Building an interactive ML application with Gradio
 
-- **E-commerce:** Personalized product recommendations based on customer preferences.
-- **Online Marketplaces:** Product discovery across large product catalogs.
-- **Retail Platforms:** Identifying products with similar customer rating patterns.
-- **Personalized Shopping:** Helping customers discover relevant products.
-- **Customer Experience:** Reducing manual product-search effort.
+## 🌍 Real-World Use Cases
 
-## 📚 Key Learnings
-
-Through this project, I gained practical experience in:
-
-- Understanding Collaborative Filtering recommendation systems.
-- Implementing User-User and Item-Item KNN algorithms.
-- Understanding Matrix Factorization using SVD and SVD++.
-- Performing hyperparameter tuning using GridSearchCV.
-- Evaluating recommendation models using RMSE and MAE.
-- Understanding Precision@K and Recall@K.
-- Working with user-product rating datasets.
-- Building interactive Machine Learning applications using Gradio.
-- Developing an end-to-end recommendation workflow.
+- Personalized product discovery on e-commerce websites
+- Product recommendations based on customer rating history
+- Similar-item discovery in online marketplaces
+- Popular-product suggestions for users with limited interaction history
+- Improving product browsing and discovery experiences
 
 ## 🔮 Future Enhancements
 
-- Integrate product metadata such as categories, titles and descriptions.
-- Implement hybrid recommendation techniques.
-- Add user authentication and personalized recommendation history.
-- Improve recommendation performance for new users and products.
-- Deploy the application as a cloud-hosted web application.
+- Add product metadata such as titles, categories and descriptions.
+- Explore hybrid recommendation approaches.
+- Add user accounts and saved recommendation history.
+- Improve handling of new users and new products.
+- Deploy the application to a cloud hosting platform.
 
 ## 👨‍💻 Author
 
 **Karthikeyan S**
 
-Python | Machine Learning | Recommendation Systems | Generative AI
+Python | Machine Learning | Recommendation Systems
 
 ---
 
-⭐ If you find this project useful, consider giving the repository a star!
+If you find this project useful, feel free to ⭐ the repository.
 
-**Project:** Amazon Electronics Product Recommendation System  
-**Domain:** Machine Learning | Recommender Systems | E-commerce

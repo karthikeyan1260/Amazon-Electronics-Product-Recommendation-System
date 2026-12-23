@@ -1,0 +1,8 @@
+Install the Following Libraries using PIP 
+
+numpy
+pandas
+matplotlib
+seaborn
+scikit-surprise
+gradio

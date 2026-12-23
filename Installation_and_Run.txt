@@ -1,0 +1,554 @@
+AMAZON ELECTRONICS PRODUCT RECOMMENDATION SYSTEM
+INSTALLATION AND RUN GUIDE
+=================================================
+
+This guide explains the software requirements, installation steps, dataset
+setup, notebook execution, Gradio application launch, and common errors.
+
+PROJECT SUMMARY
+---------------
+Project: Amazon Electronics Product Recommendation System
+Techniques: Collaborative Filtering, KNN, SVD and SVD++
+Interface: Gradio
+Notebook: Amazon_Electronics_Recommendation_System.ipynb
+
+The notebook explores Amazon Electronics ratings, preprocesses the data,
+trains and evaluates recommendation algorithms, and launches a Gradio
+application for reports and product recommendations.
+
+--------------------------------------------------
+1. SYSTEM REQUIREMENTS
+--------------------------------------------------
+
+Recommended computer:
+- Operating System: Windows 10/11, Linux, or macOS
+- RAM: 8 GB minimum; 16 GB or more recommended
+- Free storage: At least 5-10 GB, depending on dataset size and environments
+- Processor: Modern multi-core CPU recommended
+- Internet: Required to download Python packages and the dataset
+
+The notebook trains several recommendation models. Training time depends
+on the number of ratings, computer specifications, and selected model
+settings. SVD++ and KNN models can require substantial memory and time.
+
+Recommended Python version:
+- Python 3.10 or 3.11
+
+Use a fresh virtual environment. Avoid installing packages into a Python
+environment used by unrelated projects.
+
+--------------------------------------------------
+2. SOFTWARE TO INSTALL
+--------------------------------------------------
+
+Install the following:
+
+1. Python 3.10 or 3.11
+   Download: https://www.python.org/downloads/
+
+   Windows installation:
+   - Run the installer.
+   - Select "Add Python to PATH".
+   - Complete the installation.
+   - Open Command Prompt and verify:
+
+       python --version
+       pip --version
+
+   If the python command is unavailable on Windows, try:
+
+       py --version
+
+2. Jupyter Notebook
+   This is used to open and execute the .ipynb file.
+
+3. Required Python libraries
+   - numpy
+   - pandas
+   - matplotlib
+   - seaborn
+   - scikit-surprise
+   - gradio
+
+4. Git (optional)
+   Install Git if you want to clone the project repository:
+   https://git-scm.com/downloads
+
+A web browser is required to use the Jupyter Notebook and Gradio interface.
+
+--------------------------------------------------
+3. DOWNLOAD OR CLONE THE PROJECT
+--------------------------------------------------
+
+If the project is hosted on GitHub, open Command Prompt or a terminal and run:
+
+    git clone YOUR_GITHUB_REPOSITORY_URL
+
+Move into the project directory. Replace the folder name below if your
+repository uses a different name:
+
+    cd Amazon_Product_Recommendation
+
+If you downloaded a ZIP file:
+- Extract the ZIP file.
+- Open the extracted project folder.
+- Open a terminal inside that folder.
+
+The project folder should be arranged like this:
+
+    Amazon_Product_Recommendation/
+    |
+    |-- Input/
+    |   |-- ratings_Electronics.csv
+    |
+    |-- Amazon_Electronics_Recommendation_System.ipynb
+    |
+    |-- Installation_and_Run.txt
+    |
+    |-- requirements.txt       (if included)
+
+IMPORTANT:
+The notebook reads the dataset using this relative path:
+
+    Amazon_Product_Recommendation/Input/ratings_Electronics.csv
+
+Therefore, the folder from which Jupyter is started must contain the
+Amazon_Product_Recommendation directory, OR the notebook and its data path
+must be adjusted to match your own folder arrangement.
+
+A simple matching arrangement is:
+
+    Projects/
+    |-- Amazon_Product_Recommendation/
+        |-- Input/
+        |   |-- ratings_Electronics.csv
+        |-- Amazon_Electronics_Recommendation_System.ipynb
+
+In this example, open the terminal in the Projects folder and run Jupyter
+from there. If you keep the notebook inside the project folder instead,
+update the CSV path in the notebook to:
+
+    Input/ratings_Electronics.csv
+
+The first file-discovery cell also uses an absolute path:
+    /Amazon_Product_Recommendation/Input
+
+That path may not exist on your computer. It is only a file-listing cell;
+you can change it to a relative path such as:
+
+    Input
+
+The CSV read path is the important path that must point to the actual file.
+
+--------------------------------------------------
+4. DOWNLOAD AND PLACE THE DATASET
+--------------------------------------------------
+
+Dataset required:
+    ratings_Electronics.csv
+
+The notebook expects four columns in this order:
+- userId: Customer identifier
+- productId: Product identifier (ASIN)
+- rating: Customer rating
+- timestamp: Rating timestamp
+
+The notebook loads the CSV with column names supplied in the code:
+
+    df = pd.read_csv(
+        "Amazon_Product_Recommendation/Input/ratings_Electronics.csv",
+        names=["userId", "productId", "rating", "timestamp"]
+    )
+
+Place the downloaded CSV at the exact location expected by the code.
+
+Dataset notes:
+- The original Amazon Electronics ratings dataset can be large.
+- Make sure the file is fully downloaded and is not a web-page or ZIP file
+  renamed with a .csv extension.
+- Do not open and resave a very large CSV in spreadsheet software.
+- Keep enough free disk space and RAM for loading and processing it.
+- If your CSV already contains a header row, check the read_csv settings
+  before running; the notebook currently supplies column names itself.
+
+Dataset source:
+Use the dataset download/source specified by the project repository or
+the dataset provider. Check its terms and attribution requirements.
+
+--------------------------------------------------
+5. CREATE A VIRTUAL ENVIRONMENT
+--------------------------------------------------
+
+A virtual environment keeps this project's libraries separate.
+
+WINDOWS (Command Prompt):
+
+    py -3.10 -m venv .venv
+    .venv\Scripts\activate
+
+If Python 3.10 is not available, use an installed supported version, for
+example:
+
+    py -3.11 -m venv .venv
+    .venv\Scripts\activate
+
+WINDOWS (PowerShell):
+
+    py -3.10 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+
+If PowerShell blocks activation, use Command Prompt, or follow Microsoft's
+PowerShell execution-policy guidance. Do not change system security
+settings unnecessarily.
+
+LINUX / macOS:
+
+    python3.10 -m venv .venv
+    source .venv/bin/activate
+
+After activation, upgrade pip:
+
+    python -m pip install --upgrade pip setuptools wheel
+
+--------------------------------------------------
+6. INSTALL REQUIRED LIBRARIES
+--------------------------------------------------
+
+Install the project dependencies:
+
+    python -m pip install numpy pandas matplotlib seaborn
+    python -m pip install scikit-surprise
+    python -m pip install gradio
+    python -m pip install notebook ipykernel
+
+Alternatively, if requirements.txt is included:
+
+    python -m pip install -r requirements.txt
+
+IMPORTANT - SCIKIT-SURPRISE INSTALLATION:
+The project imports algorithms from the scikit-surprise package using:
+
+    from surprise import KNNWithMeans
+    from surprise import SVD, SVDpp
+
+The package name to install is scikit-surprise, while the Python import
+name is surprise.
+
+If installation fails on Windows:
+- Confirm that you are using Python 3.10 or 3.11 in a 64-bit environment.
+- Upgrade pip, setuptools and wheel.
+- Try installing again inside the clean virtual environment.
+- If pip reports that a C++ compiler is required, install the Microsoft
+  C++ Build Tools with the C++ build tools workload, then reopen the
+  terminal and retry.
+
+Do not install a package named "surprise" as a substitute.
+
+Check that the main packages import correctly:
+
+    python -c "import numpy, pandas, matplotlib, seaborn, gradio, surprise; print('All main packages imported successfully')"
+
+If this command completes without an error, the imports are available.
+
+--------------------------------------------------
+7. START JUPYTER NOTEBOOK
+--------------------------------------------------
+
+Make sure:
+- Your virtual environment is activated.
+- The dataset is in the correct Input folder.
+- You are in the directory from which the notebook's relative CSV path
+  will resolve correctly.
+
+Start Jupyter:
+
+    jupyter notebook
+
+A browser tab will open. If it does not open automatically, copy the local
+URL shown in the terminal into your browser.
+
+Open:
+
+    Amazon_Electronics_Recommendation_System.ipynb
+
+If the notebook does not appear, check that you started Jupyter in the
+correct directory.
+
+--------------------------------------------------
+8. RUN THE NOTEBOOK - STEP BY STEP
+--------------------------------------------------
+
+Inside Jupyter Notebook:
+
+1. Open the notebook.
+2. Select Kernel > Restart Kernel and Run All Cells, or run each cell
+   from top to bottom.
+3. Wait for each cell to finish before interrupting the kernel.
+4. Check the output after important steps.
+5. Keep the notebook kernel running while using the Gradio application.
+
+The notebook workflow includes:
+
+STEP 1 - File and dataset loading
+- Checks/list files and reads ratings_Electronics.csv.
+- Loads user IDs, product IDs, ratings and timestamps.
+
+STEP 2 - Exploratory Data Analysis
+- Inspects dataset dimensions and data types.
+- Examines rating distributions and summary statistics.
+- Creates visualizations using Matplotlib and Seaborn.
+
+STEP 3 - Data preprocessing
+- Removes the timestamp field for recommendation modelling.
+- Filters users with at least 50 ratings.
+- Filters products with at least 10 ratings in the selected user subset.
+- Prepares the rating data for the Surprise library.
+
+STEP 4 - Train/test preparation
+- Splits the data for model evaluation.
+- Builds the Surprise trainset and testset used by the notebook.
+
+STEP 5 - Model training
+The notebook implements:
+- KNN Basic
+- KNNWithMeans - User-User
+- KNNWithMeans - Item-Item
+- KNN with Z-Score
+- SVD
+- SVD++
+
+STEP 6 - Model tuning and evaluation
+- Uses GridSearchCV for hyperparameter search.
+- Uses 5-fold cross-validation for model comparison.
+- Calculates RMSE and MAE.
+- Evaluates top-5 recommendations using Precision@5 and Recall@5.
+
+STEP 7 - Recommendation preparation
+- Builds recommendation data and helper functions.
+- Prepares personalized, similar-product and popularity-based results.
+
+STEP 8 - Gradio application
+- Fits the final recommendation models used by the application.
+- Creates the report and recommendation interface.
+- Launches Gradio in the browser.
+
+IMPORTANT:
+Run the notebook cells in order. The Gradio section depends on variables,
+models, metrics and functions created in earlier cells. Running only the
+last cell in a fresh kernel will not work.
+
+Model training may take a long time, especially with a large dataset.
+Avoid running the same training cells repeatedly unless necessary.
+
+--------------------------------------------------
+9. USE THE GRADIO APPLICATION
+--------------------------------------------------
+
+At the end of the notebook, the application is launched using:
+
+    demo.launch()
+
+Jupyter will display a local Gradio URL, usually similar to:
+
+    http://127.0.0.1:7860
+
+Open the URL in your browser if it is not opened automatically.
+
+The application contains two main sections:
+
+A. VISUALIZE REPORT
+
+Explore:
+- Rating distribution
+- User and product activity
+- Most-rated products
+- Highest-rated products
+- Model comparison
+- RMSE and MAE results
+- Precision@5 and Recall@5 reporting
+
+Use the controls to change the data scope, ranking method and number
+of products displayed.
+
+B. PRODUCT RECOMMENDATION
+
+Recommend for a user:
+1. Select or enter a User ID.
+2. Choose a recommendation model.
+3. Select the number of recommendations.
+4. Click Recommend.
+5. Review the recommended products and predicted ratings.
+
+The notebook also provides a random-user option.
+
+Similar products:
+1. Select or enter a Product ID (ASIN).
+2. Choose how many similar products to display.
+3. Click Find similar products.
+4. Review the similar-product results.
+
+Unknown users:
+The application can return popularity-based recommendations when a
+user ID is not in the modelling subset.
+
+Amazon links:
+Where displayed, the Amazon link opens the product page using its
+product identifier. Product availability and links may vary.
+
+Keep the Jupyter kernel and the terminal running while using the local
+Gradio application. To stop the application, interrupt the notebook cell
+or use the Gradio stop control if available.
+
+--------------------------------------------------
+10. COMMON ERRORS AND SOLUTIONS
+--------------------------------------------------
+
+ERROR 1: FileNotFoundError
+
+Cause:
+The notebook cannot find ratings_Electronics.csv.
+
+Solution:
+- Confirm the CSV filename and spelling.
+- Confirm that the file is inside the Input folder.
+- Check the current working directory in Jupyter:
+
+      import os
+      print(os.getcwd())
+
+- Check whether the file exists at the path used by read_csv:
+
+      import os
+      print(os.path.exists(
+          "Amazon_Product_Recommendation/Input/ratings_Electronics.csv"
+      ))
+
+- Update the read_csv path to match your actual folder structure.
+
+ERROR 2: ModuleNotFoundError: No module named 'surprise'
+
+Cause:
+Scikit-Surprise is not installed in the active Python environment.
+
+Solution:
+
+    python -m pip install scikit-surprise
+
+Restart the Jupyter kernel after installation.
+
+ERROR 3: ModuleNotFoundError for pandas, numpy, seaborn or gradio
+
+Solution:
+Activate the project's virtual environment and install the missing
+dependency. Make sure Jupyter is using that same environment.
+
+ERROR 4: MemoryError
+
+Cause:
+The dataset or model requires more memory than is available.
+
+Solution:
+- Close other memory-intensive applications.
+- Use a computer with more RAM.
+- Test with a smaller sample of the dataset first.
+- Reduce model workload only if you understand how it affects evaluation.
+- Avoid running multiple model-training jobs simultaneously.
+
+A smaller sample is useful for testing the workflow, but its evaluation
+results should not be presented as results from the full dataset.
+
+ERROR 5: Kernel keeps restarting or notebook runs very slowly
+
+Solution:
+- Check available RAM and CPU usage.
+- Avoid executing training cells multiple times.
+- Restart the kernel and run cells sequentially.
+- Confirm that the dataset is not duplicated in memory unnecessarily.
+
+ERROR 6: Gradio application does not open
+
+Solution:
+- Check the output of the demo.launch() cell.
+- Open the local URL printed by Gradio.
+- Confirm that the launch cell completed without an exception.
+- Keep the notebook kernel running.
+- If the default port is occupied, use another port, for example:
+
+      demo.launch(server_port=7861)
+
+ERROR 7: Import or installation error for scikit-surprise on Windows
+
+Solution:
+- Use a clean Python 3.10 or 3.11 64-bit environment.
+- Upgrade pip, setuptools and wheel.
+- Install the Microsoft C++ Build Tools if a compiler is requested.
+- Retry the scikit-surprise installation.
+
+--------------------------------------------------
+11. STOPPING AND CLOSING THE PROJECT
+--------------------------------------------------
+
+1. Stop the Gradio application by interrupting its notebook cell.
+2. Save the notebook.
+3. Shut down the notebook kernel.
+4. Close the Jupyter browser tab.
+5. Return to the terminal and press Ctrl+C to stop the Jupyter server.
+6. Type y if the terminal asks you to confirm.
+
+Next time, open a terminal in the correct project directory, activate
+the virtual environment, and run:
+
+    jupyter notebook
+
+Then open the project notebook and execute its cells.
+
+--------------------------------------------------
+12. QUICK COMMAND REFERENCE
+--------------------------------------------------
+
+Create environment (Windows, Python 3.10):
+
+    py -3.10 -m venv .venv
+
+Activate environment:
+
+    .venv\Scripts\activate
+
+Upgrade pip:
+
+    python -m pip install --upgrade pip setuptools wheel
+
+Install dependencies:
+
+    python -m pip install numpy pandas matplotlib seaborn scikit-surprise gradio notebook ipykernel
+
+Start Jupyter:
+
+    jupyter notebook
+
+Check Python:
+
+    python --version
+
+Check installed packages:
+
+    python -m pip list
+
+--------------------------------------------------
+13. PROJECT NOTES
+--------------------------------------------------
+
+- This is a Jupyter Notebook-based project.
+- Run all notebook cells in sequence.
+- The Gradio interface is launched by the notebook; it is not a separate
+  standalone Python script.
+- The dataset is not automatically downloaded by the notebook.
+- The dataset must be placed in the expected Input folder.
+- Training time and memory usage depend on dataset size and hardware.
+- The application uses models trained during notebook execution.
+- The project is for learning and demonstration; recommendations are
+  model predictions and should not be treated as guaranteed preferences.
+
+==================================================
+END OF INSTALLATION AND RUN GUIDE
+==================================================
